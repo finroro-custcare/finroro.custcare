@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundora Solution - Portal Pembayaran Balik Pinjaman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-dark: #0a472a;
+            --primary-green: #1a6b4a;
+            --neon-green: #00ff88;
+            --text-light: #f0f0f0;
+            --text-dark: #1a1a1a;
+            --bg-dark: #0d0d0d;
+            --card-bg: rgba(26, 107, 74, 0.1);
+            --border-color: rgba(0, 255, 136, 0.2);
+            --success-color: #00ff88;
+            --error-color: #ff4444;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a472a 0%, #0d0d0d 50%, #0a3d24 100%);
+            color: var(--text-light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* PRELOADER */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a472a 0%, #0d0d0d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        .preloader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(0, 255, 136, 0.1);
+            border-top: 4px solid var(--neon-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            position: absolute;
+            bottom: 30%;
+            font-size: 14px;
+            color: var(--neon-green);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 71, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+            padding: 1rem 2rem;
+            box-shadow: 0 8px 32px rgba(0, 255, 136, 0.1);
+        }
+
+        .navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 24px;
+            color: var(--neon-green);
+            text-decoration: none;
+        }
+
+        .navbar-logo img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: rgba(0, 255, 136, 0.1);
+            padding: 4px;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            list-style: none;
+        }
+
+        .navbar-link {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .navbar-link:hover {
+            color: var(--neon-green);
+        }
+
+        .navbar-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-green);
+            transition: width 0.3s ease;
+        }
+
+        .navbar-link:hover::after {
+            width: 100%;
+        }
+
+        .navbar-login-btn {
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00cc6a 100%);
+            color: var(--text-dark);
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .navbar-login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--neon-green);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* POPUP */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .popup-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .popup-content {
+            background: linear-gradient(135deg, rgba(26, 107, 74, 0.2) 0%, rgba(10, 71, 42, 0.3) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 24px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .popup-close:hover {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--neon-green);
+        }
+
+        .popup-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--neon-green);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .popup-text {
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+            color: var(--text-light);
+        }
+
+        .popup-warning-list {
+            list-style: none;
+            margin: 1rem 0;
+            padding-left: 0;
+        }
+
+        .popup-warning-list li {
+            padding: 0.7rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .popup-warning-list li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--neon-green);
+            font-weight: bold;
+        }
+
+        .popup-btn {
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00cc6a 100%);
+            color: var(--text-dark);
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .popup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        /* LOGIN POPUP */
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .form-group input {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            padding: 0.9rem 1rem;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 136, 0.1);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(240, 240, 240, 0.5);
+        }
+
+        /* HERO SECTION */
+        .hero {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 2rem;
+            border-radius: 15px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid var(--border-color);
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00cc6a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: rgba(240, 240, 240, 0.8);
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-card {
+            background: linear-gradient(135deg, rgba(26, 107, 74, 0.15) 0%, rgba(10, 71, 42, 0.2) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .slider-container {
+            margin: 2rem 0;
+        }
+
+        .slider-label {
+            font-size: 14px;
+            color: rgba(240, 240, 240, 0.7);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 10px;
+            background: rgba(0, 255, 136, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            margin-bottom: 1rem;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00cc6a 100%);
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            width: 28px;
+            height: 28px;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.6);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00cc6a 100%);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .loan-amount {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--neon-green);
+            margin: 1.5rem 0;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .hero-input {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            padding: 1rem;
+            border-radius: 12px;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+        }
+
+        .hero-input::placeholder {
+            color: rgba(240, 240, 240, 0.5);
+        }
+
+        .hero-input:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 136, 0.1);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .hero-btn {
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00cc6a 100%);
+            color: var(--text-dark);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            width: 100%;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(0, 255, 136, 0.4);
+        }
+
+        /* REPAYMENT SECTION */
+        .repayment-section {
+            max-width: 1400px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 3rem;
+            text-align: center;
+            color: var(--neon-green);
+        }
+
+        .form-container {
+            background: linear-gradient(135deg, rgba(26, 107, 74, 0.15) 0%, rgba(10, 71, 42, 0.2) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .step-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--neon-green);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-indicator {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--neon-green);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .form-hidden {
+            display: none;
+        }
+
+        .form-field {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(240, 240, 240, 0.9);
+        }
+
+        .form-field input {
+            width: 100%;
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            padding: 0.9rem 1rem;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-field input:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 136, 0.1);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .form-field input::placeholder {
+            color: rgba(240, 240, 240, 0.5);
+        }
+
+        .form-field.error input {
+            border-color: var(--error-color);
+            background: rgba(255, 68, 68, 0.05);
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 12px;
+            margin-top: 0.3rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* STEP 2 - QR CODE */
+        .step-2-content {
+            text-align: center;
+        }
+
+        .step-2-text {
+            font-size: 14px;
+            color: rgba(240, 240, 240, 0.8);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .qr-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            border-radius: 12px;
+            background: white;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .qr-code img {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+
+        .qr-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .timer {
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 10px;
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--neon-green);
+        }
+
+        .timer.warning {
+            background: rgba(255, 68, 68, 0.1);
+            color: var(--error-color);
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* STEP 3 - UPLOAD */
+        .step-3-content {
+            text-align: center;
+        }
+
+        .step-3-text {
+            font-size: 14px;
+            color: rgba(240, 240, 240, 0.8);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 15px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0, 255, 136, 0.03);
+            margin: 1.5rem 0;
+        }
+
+        .upload-area:hover {
+            background: rgba(0, 255, 136, 0.08);
+            border-color: var(--neon-green);
+        }
+
+        .upload-area.dragover {
+            background: rgba(0, 255, 136, 0.15);
+            border-color: var(--neon-green);
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            color: var(--neon-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-text {
+            font-size: 14px;
+            color: rgba(240, 240, 240, 0.8);
+            margin-bottom: 0.3rem;
+        }
+
+        .upload-hint {
+            font-size: 12px;
+            color: rgba(240, 240, 240, 0.5);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-name {
+            font-size: 13px;
+            color: var(--neon-green);
+            margin-top: 1rem;
+            padding: 0.7rem;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .file-name.show {
+            display: block;
+        }
+
+        /* BUTTONS */
+        .form-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn-secondary {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--neon-green);
+            border: 1px solid var(--border-color);
+            padding: 0.9rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00cc6a 100%);
+            color: var(--text-dark);
+            border: none;
+            padding: 0.9rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* SUCCESS SCREEN */
+        .success-screen {
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid var(--neon-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: var(--neon-green);
+            animation: successBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes successBounce {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-logo {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 1rem;
+            border-radius: 8px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--border-color);
+            padding: 4px;
+        }
+
+        .success-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 6px;
+        }
+
+        .success-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--neon-green);
+            margin-bottom: 1rem;
+        }
+
+        .success-text {
+            font-size: 14px;
+            color: rgba(240, 240, 240, 0.8);
+            line-height: 1.8;
+            margin-bottom: 0.8rem;
+        }
+
+        .success-status {
+            font-size: 13px;
+            color: rgba(240, 240, 240, 0.6);
+            padding: 1rem;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 8px;
+            margin-top: 1.5rem;
+        }
+
+        /* PROCESS SECTION */
+        .process-section {
+            max-width: 1400px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+        }
+
+        .process-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .process-card {
+            background: linear-gradient(135deg, rgba(26, 107, 74, 0.15) 0%, rgba(10, 71, 42, 0.2) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .process-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 255, 136, 0.2);
+            border-color: var(--neon-green);
+        }
+
+        .process-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-green) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .process-card:hover::before {
+            opacity: 1;
+        }
+
+        .process-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--neon-green);
+            transition: all 0.3s ease;
+        }
+
+        .process-card:hover .process-icon {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: var(--neon-green);
+            transform: scale(1.1);
+        }
+
+        .process-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .process-desc {
+            font-size: 13px;
+            color: rgba(240, 240, 240, 0.7);
+            line-height: 1.6;
+        }
+
+        /* FAQ SECTION */
+        .faq-section {
+            max-width: 1400px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+        }
+
+        .faq-items {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: linear-gradient(135deg, rgba(26, 107, 74, 0.15) 0%, rgba(10, 71, 42, 0.2) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .faq-item:hover {
+            border-color: var(--neon-green);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.15);
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .faq-question:hover {
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .faq-text {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 15px;
+            text-align: left;
+        }
+
+        .faq-icon {
+            color: var(--neon-green);
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+        }
+
+        .faq-answer-text {
+            padding: 0 1.5rem 1.5rem;
+            color: rgba(240, 240, 240, 0.8);
+            font-size: 14px;
+            line-height: 1.7;
+            text-align: left;
+        }
+
+        /* FOOTER */
+        .footer {
+            background: rgba(10, 20, 15, 0.9);
+            border-top: 1px solid var(--border-color);
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .footer-title {
+            font-weight: 700;
+            color: var(--neon-green);
+            font-size: 14px;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-text {
+            font-size: 13px;
+            color: rgba(240, 240, 240, 0.7);
+            line-height: 1.6;
+        }
+
+        .footer-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 1.5rem 0;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 1rem;
+            font-size: 12px;
+            color: rgba(240, 240, 240, 0.5);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .navbar-menu {
+                display: none;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .navbar-menu.active {
+                display: flex;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                background: rgba(10, 71, 42, 0.95);
+                backdrop-filter: blur(10px);
+                padding: 1rem;
+                gap: 1rem;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .hero {
+                padding: 2rem 1rem;
+            }
+
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .hero-subtitle {
+                font-size: 16px;
+            }
+
+            .hero-card {
+                padding: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .form-container {
+                padding: 1.5rem;
+            }
+
+            .process-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .form-buttons {
+                flex-direction: column;
+            }
+
+            .qr-code {
+                width: 150px;
+                height: 150px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 24px;
+            }
+
+            .section-title {
+                font-size: 22px;
+            }
+
+            .form-container {
+                padding: 1rem;
+            }
+
+            .popup-content {
+                padding: 1.5rem;
+            }
+
+            .loan-amount {
+                font-size: 32px;
+            }
+        }
+
+        /* ALERT STYLES */
+        .alert {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid var(--error-color);
+            color: var(--error-color);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 14px;
+            animation: slideIn 0.3s ease;
+        }
+
+        /* LIVE CHAT PLACEHOLDER */
+        .crisp-placeholder {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--neon-green) 0%, #00cc6a 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            z-index: 500;
+            transition: all 0.3s ease;
+        }
+
+        .crisp-placeholder:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .crisp-placeholder i {
+            color: var(--text-dark);
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <!-- PRELOADER -->
+    <div class="preloader" id="preloader">
+        <div style="text-align: center;">
+            <div class="loader-spinner"></div>
+            <div class="loader-text">Memuatkan...</div>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="#" class="navbar-logo">
+                <img src="assets/logo.png" alt="Fundora">
+                Fundora
+            </a>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="navbar-menu" id="navbarMenu">
+                <li><a href="#home" class="navbar-link">Halaman Utama</a></li>
+                <li><a href="#repayment" class="navbar-link">Bayaran Balik</a></li>
+                <li><a href="#loan" class="navbar-link">Mohon Pinjaman</a></li>
+                <li><a href="#faq" class="navbar-link">Soalan Lazim</a></li>
+                <li><a href="#contact" class="navbar-link">Hubungi Kami</a></li>
+                <li><button class="navbar-login-btn" id="loginBtn">Log Masuk</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- SAFETY WARNING POPUP -->
+    <div class="popup-overlay" id="safetyPopup">
+        <div class="popup-content">
+            <button class="popup-close" id="closeSafetyPopup">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 class="popup-title">
+                <i class="fas fa-shield-alt"></i> Amaran Keselamatan
+            </h2>
+            <ul class="popup-warning-list">
+                <li>Jangan sesekali berkongsi TAC atau OTP anda kepada sesiapa.</li>
+                <li>Pastikan anda hanya membuat pembayaran ke QR DuitNow rasmi Fundora.</li>
+                <li>Elakkan membuat pembayaran kepada akaun peribadi individu.</li>
+                <li>Pastikan nombor telefon dan maklumat syarikat adalah rasmi.</li>
+                <li>Fundora tidak meminta bayaran melalui panggilan peribadi.</li>
+                <li>Sentiasa semak URL website sebelum membuat pembayaran.</li>
+                <li>Jangan klik pautan mencurigakan daripada pihak tidak dikenali.</li>
+                <li>Hubungi khidmat pelanggan rasmi jika anda ragu-ragu.</li>
+            </ul>
+            <button class="popup-btn" id="safetyConfirmBtn">Saya Faham</button>
+        </div>
+    </div>
+
+    <!-- LOGIN POPUP -->
+    <div class="popup-overlay" id="loginPopup">
+        <div class="popup-content">
+            <button class="popup-close" id="closeLoginPopup">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 class="popup-title">
+                <i class="fas fa-sign-in-alt"></i> Log Masuk
+            </h2>
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label>Nombor Telefon</label>
+                    <input type="tel" id="loginPhone" placeholder="601234567890" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombor PIN</label>
+                    <input type="password" id="loginPin" placeholder="••••" required>
+                </div>
+                <button type="button" class="popup-btn" id="loginSubmitBtn">Log Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+        <div class="hero-logo">
+            <img src="assets/logo.png" alt="Fundora Logo">
+        </div>
+        <h1 class="hero-title">Dapatkan Dana Sekarang</h1>
+        <p class="hero-subtitle">Permohonan pinjaman pantas dan pembayaran balik digital yang selamat.</p>
+        
+        <div class="hero-card">
+            <div class="slider-container">
+                <p class="slider-label">Pilih Jumlah Pinjaman</p>
+                <input type="range" min="250" max="5000" value="2500" class="slider" id="loanSlider">
+                <p class="loan-amount" id="loanAmount">RM2500</p>
+            </div>
+            
+            <input type="tel" class="hero-input" id="heroPhone" placeholder="Nombor Telefon">
+            
+            <button class="hero-btn" id="applyLoanBtn">Mohon Sekarang</button>
+        </div>
+    </section>
+
+    <!-- REPAYMENT SECTION -->
+    <section class="repayment-section" id="repayment">
+        <h2 class="section-title">Bayaran Balik Pinjaman</h2>
+        
+        <div class="form-container">
+            <!-- STEP 1 -->
+            <div id="step1" class="step-content">
+                <h3 class="step-title">
+                    <span class="step-indicator">1</span>
+                    Maklumat Pelanggan
+                </h3>
+                
+                <div id="alert1" class="alert" style="display: none;"></div>
+                
+                <div class="form-field">
+                    <label>Nama Penuh (Seperti dalam IC) <span style="color: var(--error-color);">*</span></label>
+                    <input type="text" id="fullName" placeholder="Masukkan nama penuh anda" required>
+                    <span class="error-message" id="fullNameError"></span>
+                </div>
+
+                <div class="form-field">
+                    <label>Nombor Kad Pengenalan <span style="color: var(--error-color);">*</span></label>
+                    <input type="text" id="icNumber" placeholder="620101011234" required>
+                    <span class="error-message" id="icError"></span>
+                </div>
+
+                <div class="form-field">
+                    <label>Nombor Telefon <span style="color: var(--error-color);">*</span></label>
+                    <input type="tel" id="phoneNumber" placeholder="601234567890" required>
+                    <span class="error-message" id="phoneError"></span>
+                </div>
+
+                <div class="form-field">
+                    <label>Jumlah Bayaran Balik (RM) <span style="color: var(--error-color);">*</span></label>
+                    <input type="number" id="repaymentAmount" placeholder="0.00" step="0.01" min="0" required>
+                    <span class="error-message" id="repaymentError"></span>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" class="btn-primary" onclick="nextStep(1)">Seterusnya (Bayaran)</button>
+                </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div id="step2" class="step-content form-hidden">
+                <h3 class="step-title">
+                    <span class="step-indicator">2</span>
+                    Imbas QR DuitNow
+                </h3>
+
+                <div class="step-2-content">
+                    <p class="step-2-text">
+                        Sila imbas QR Code di bawah menggunakan aplikasi Bank atau e-Wallet anda untuk jumlah <strong id="displayAmount">RM0.00</strong>
+                    </p>
+
+                    <div class="qr-container">
+                        <div class="qr-code" id="qrCode">
+                            <img src="assets/duitnow-qr.png" alt="DuitNow QR Code">
+                        </div>
+                    </div>
+
+                    <div class="timer" id="timer">02:00</div>
+
+                    <div class="form-buttons" style="margin-top: 2rem;">
+                        <button type="button" class="btn-secondary" onclick="previousStep(2)">Kembali</button>
+                        <button type="button" class="btn-primary" id="completePaymentBtn" onclick="nextStep(2)">Selesai Pembayaran</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div id="step3" class="step-content form-hidden">
+                <h3 class="step-title">
+                    <span class="step-indicator">3</span>
+                    Muat Naik Resit
+                </h3>
+
+                <div class="step-3-content">
+                    <p class="step-3-text">
+                        Sila muat naik bukti pembayaran (PDF atau Gambar) bagi pengesahan akaun anda.
+                    </p>
+
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <p class="upload-text">Klik di sini untuk menghantar resit</p>
+                        <p class="upload-hint">PNG, JPG, JPEG, PDF (Maks: 5MB)</p>
+                    </div>
+
+                    <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.pdf">
+                    <div class="file-name" id="fileName"></div>
+
+                    <div class="form-buttons" style="margin-top: 2rem;">
+                        <button type="button" class="btn-secondary" onclick="previousStep(3)">Kembali</button>
+                        <button type="button" class="btn-primary" id="submitBtn" onclick="submitForm()" disabled>Hantar Pengesahan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUCCESS SCREEN -->
+            <div id="successScreen" class="step-content form-hidden">
+                <div class="success-screen">
+                    <div class="success-logo">
+                        <img src="assets/logo.png" alt="Fundora">
+                    </div>
+                    <div class="success-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h3 class="success-title">Tahniah Pengesahan Berjaya</h3>
+                    <p class="success-text">
+                        Terima kasih <strong id="successName">Pelanggan</strong> kerana telah membuat pembayaran balik pinjaman anda.
+                    </p>
+                    <p class="success-text">
+                        Maklumat pembayaran anda untuk ID <strong id="successIC">IC</strong> telah berjaya diterima.
+                    </p>
+                    <p class="success-status">
+                        ⏳ Sedang Disemak (Maks: 24 Jam)
+                    </p>
+                    <div class="form-buttons" style="margin-top: 2rem;">
+                        <button type="button" class="btn-primary" onclick="resetForm()" style="width: 100%;">Kembali ke Halaman Utama</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROCESS SECTION -->
+    <section class="process-section" id="loan">
+        <h2 class="section-title">Proses Pinjaman Kami</h2>
+        
+        <div class="process-cards">
+            <div class="process-card">
+                <div class="process-icon">
+                    <i class="fas fa-laptop"></i>
+                </div>
+                <h3 class="process-title">Mohon Dalam Talian</h3>
+                <p class="process-desc">Dokumentasi Minimum</p>
+            </div>
+
+            <div class="process-card">
+                <div class="process-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3 class="process-title">Penilaian Pintar</h3>
+                <p class="process-desc">Penilaian kredit pintar</p>
+            </div>
+
+            <div class="process-card">
+                <div class="process-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 class="process-title">Kelulusan Pantas</h3>
+                <p class="process-desc">Keputusan pantas dan telus</p>
+            </div>
+
+            <div class="process-card">
+                <div class="process-icon">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <h3 class="process-title">Pembayaran Dana</h3>
+                <p class="process-desc">Pelepasan pantas</p>
+            </div>
+
+            <div class="process-card">
+                <div class="process-icon">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <h3 class="process-title">Bayaran Balik Fleksibel</h3>
+                <p class="process-desc">Pilihan yang boleh diurus</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section class="faq-section" id="faq">
+        <h2 class="section-title">Soalan Lazim</h2>
+        
+        <div class="faq-items">
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span class="faq-text">Bagaimanakah saya memohon pinjaman?</span>
+                    <span class="faq-icon">
+                        <i class="fas fa-chevron-down"></i>
+                    </span>
+                </div>
+                <div class="faq-answer">
+                    <p class="faq-answer-text">
+                        Anda boleh memohon pinjaman dalam talian dengan mengisi borang permohonan. Sistem kami akan menyemak permohonan anda dan meluluskannya jika anda layak.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span class="faq-text">Apakah keperluan untuk pinjaman?</span>
+                    <span class="faq-icon">
+                        <i class="fas fa-chevron-down"></i>
+                    </span>
+                </div>
+                <div class="faq-answer">
+                    <p class="faq-answer-text">
+                        Untuk memohon pinjaman, anda mestilah warganegara Malaysia berumur 18 tahun ke atas, mempunyai kad pengenalan Malaysia yang sah, dan mempunyai pendapatan yang stabil.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span class="faq-text">Berapa lama masa yang diambil untuk mendapatkan pinjaman?</span>
+                    <span class="faq-icon">
+                        <i class="fas fa-chevron-down"></i>
+                    </span>
+                </div>
+                <div class="faq-answer">
+                    <p class="faq-answer-text">
+                        Ia mengambil masa kurang daripada 15 minit untuk mendapatkan pinjaman. Sistem kami akan menyemak permohonan anda dan meluluskannya jika anda layak.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span class="faq-text">Berapa banyak yang boleh saya pinjam?</span>
+                    <span class="faq-icon">
+                        <i class="fas fa-chevron-down"></i>
+                    </span>
+                </div>
+                <div class="faq-answer">
+                    <p class="faq-answer-text">
+                        Anda boleh meminjam sehingga RM5000.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span class="faq-text">Bagaimanakah saya membayar balik pinjaman saya?</span>
+                    <span class="faq-icon">
+                        <i class="fas fa-chevron-down"></i>
+                    </span>
+                </div>
+                <div class="faq-answer">
+                    <p class="faq-answer-text">
+                        Anda boleh membayar balik pinjaman anda dalam talian dengan log masuk ke akaun anda. Anda juga boleh membayar balik pinjaman anda melalui pindahan bank.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE CHAT PLACEHOLDER -->
+    <!-- CRISP CHAT PLACEHOLDER - Paste your Crisp chat script here -->
+    <div class="crisp-placeholder" title="Live Chat">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="contact">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4 class="footer-title">Fundora Solution</h4>
+                    <p class="footer-text">200701015888</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-title">Contoh Pengiraan Pinjaman</h4>
+                    <p class="footer-text">
+                        Pelanggan memohon pinjaman sebanyak RM2000 untuk 3 bulan (90 hari). Kadar faedah dikira sebagai RM2000 × 90 × 0.05% = RM90. Jumlah pembayaran balik adalah RM2000 + RM90 = RM2090. Pembayaran bulanan adalah RM2090 / 3 = RM696.67.
+                    </p>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-title">Maklumat Produk</h4>
+                    <p class="footer-text">
+                        <strong>Tempoh Pinjaman:</strong> 91 – 180 hari<br>
+                        <strong>Kadar Faedah Maksimum Tahunan (APR):</strong> 18.00%
+                    </p>
+                </div>
+
+                <div class="footer-section">
+                    <h4 class="footer-title">Alamat Kantor</h4>
+                    <p class="footer-text">
+                        1982, Jalan PK 30, Kawasan Perindustrian Krubong, 40100 Shah Alam, Selangor
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2024 Fundora Solution. Semua hak terpelihara. | fundora.com</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // PRELOADER
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('hidden');
+            }, 1500);
+        });
+
+        // SAFETY POPUP
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('safetyPopup').classList.add('active');
+            }, 2000);
+        });
+
+        document.getElementById('safetyConfirmBtn').addEventListener('click', () => {
+            document.getElementById('safetyPopup').classList.remove('active');
+        });
+
+        document.getElementById('closeSafetyPopup').addEventListener('click', () => {
+            document.getElementById('safetyPopup').classList.remove('active');
+        });
+
+        // LOGIN POPUP
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            document.getElementById('loginPopup').classList.add('active');
+        });
+
+        document.getElementById('closeLoginPopup').addEventListener('click', () => {
+            document.getElementById('loginPopup').classList.remove('active');
+        });
+
+        document.getElementById('loginSubmitBtn').addEventListener('click', () => {
+            const phone = document.getElementById('loginPhone').value;
+            const pin = document.getElementById('loginPin').value;
+
+            if (!phone || !pin) {
+                alert('Sila isi semua maklumat');
+                return;
+            }
+
+            window.location.href = 'https://www.fundora.asia/log-in';
+        });
+
+        // MOBILE MENU
+        document.getElementById('mobileMenuToggle').addEventListener('click', () => {
+            document.getElementById('navbarMenu').classList.toggle('active');
+        });
+
+        // Close mobile menu when link clicked
+        document.querySelectorAll('.navbar-link').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('navbarMenu').classList.remove('active');
+            });
+        });
+
+        // LOAN SLIDER
+        document.getElementById('loanSlider').addEventListener('input', (e) => {
+            const amount = e.target.value;
+            document.getElementById('loanAmount').textContent = 'RM' + parseInt(amount).toLocaleString('ms-MY');
+        });
+
+        document.getElementById('applyLoanBtn').addEventListener('click', () => {
+            const phone = document.getElementById('heroPhone').value;
+            if (!phone) {
+                alert('Sila masukkan nombor telefon');
+                return;
+            }
+            window.location.href = 'https://www.fundora.asia/';
+        });
+
+        // FORM VALIDATION
+        function validateFullName(name) {
+            return name.trim().length >= 3;
+        }
+
+        function validateICNumber(ic) {
+            return /^\d+$/.test(ic) && ic.length >= 12;
+        }
+
+        function validatePhoneNumber(phone) {
+            return /^[0-9]{10,11}$/.test(phone);
+        }
+
+        function validateRepaymentAmount(amount) {
+            return !isNaN(amount) && parseFloat(amount) > 0;
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.classList.remove('show');
+            });
+            document.querySelectorAll('.form-field').forEach(el => {
+                el.classList.remove('error');
+            });
+        }
+
+        function showError(fieldId, errorId, message) {
+            const field = document.getElementById(fieldId);
+            const error = document.getElementById(errorId);
+            field.parentElement.classList.add('error');
+            error.textContent = message;
+            error.classList.add('show');
+        }
+
+        // MULTI-STEP FORM
+        function nextStep(current) {
+            clearErrors();
+            let isValid = true;
+
+            if (current === 1) {
+                const name = document.getElementById('fullName').value;
+                const ic = document.getElementById('icNumber').value;
+                const phone = document.getElementById('phoneNumber').value;
+                const amount = document.getElementById('repaymentAmount').value;
+
+                if (!validateFullName(name)) {
+                    showError('fullName', 'fullNameError', 'Nama mestilah lebih daripada 3 huruf');
+                    isValid = false;
+                }
+                if (!validateICNumber(ic)) {
+                    showError('icNumber', 'icError', 'IC mestilah nombor dan 12-14 digit');
+                    isValid = false;
+                }
+                if (!validatePhoneNumber(phone)) {
+                    showError('phoneNumber', 'phoneError', 'Telefon mestilah 10-11 digit');
+                    isValid = false;
+                }
+                if (!validateRepaymentAmount(amount)) {
+                    showError('repaymentAmount', 'repaymentError', 'Sila masukkan jumlah yang sah');
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    // Save to localStorage
+                    localStorage.setItem('fullName', name);
+                    localStorage.setItem('icNumber', ic);
+                    localStorage.setItem('phoneNumber', phone);
+                    localStorage.setItem('repaymentAmount', amount);
+
+                    // Display amount in step 2
+                    document.getElementById('displayAmount').textContent = 'RM' + parseFloat(amount).toFixed(2);
+
+                    // Hide step 1, show step 2
+                    document.getElementById('step1').classList.add('form-hidden');
+                    document.getElementById('step2').classList.remove('form-hidden');
+
+                    // Start timer
+                    startTimer();
+                }
+            } else if (current === 2) {
+                const file = document.getElementById('fileInput').files[0];
+                if (!file) {
+                    alert('Sila muat naik resit pembayaran');
+                    return;
+                }
+                
+                document.getElementById('step2').classList.add('form-hidden');
+                document.getElementById('step3').classList.remove('form-hidden');
+            }
+        }
+
+        function previousStep(current) {
+            if (current === 2) {
+                document.getElementById('step2').classList.add('form-hidden');
+                document.getElementById('step1').classList.remove('form-hidden');
+                clearTimer();
+            } else if (current === 3) {
+                document.getElementById('step3').classList.add('form-hidden');
+                document.getElementById('step2').classList.remove('form-hidden');
+                startTimer();
+            }
+        }
+
+        // TIMER
+        let timerInterval;
+        let timeLeft = 120;
+
+        function startTimer() {
+            timeLeft = 120;
+            document.getElementById('completePaymentBtn').disabled = false;
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                const display = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                document.getElementById('timer').textContent = display;
+
+                if (timeLeft <= 30) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer').textContent = 'QR Code telah tamat tempoh.';
+                    document.getElementById('completePaymentBtn').disabled = true;
+                }
+            }, 1000);
+        }
+
+        function clearTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            document.getElementById('timer').classList.remove('warning');
+        }
+
+        // FILE UPLOAD
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const submitBtn = document.getElementById('submitBtn');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            if (files.length === 0) return;
+
+            const file = files[0];
+            const allowedTypes = ['image/png', 'image/jpeg', 'application/pdf'];
+            const maxSize = 5 * 1024 * 1024; // 5MB
+
+            if (!allowedTypes.includes(file.type)) {
+                alert('Format tidak dibenarkan. Sila gunakan PNG, JPG, JPEG atau PDF');
+                return;
+            }
+
+            if (file.size > maxSize) {
+                alert('Fail terlalu besar. Maksimum 5MB');
+                return;
+            }
+
+            fileName.textContent = '✓ ' + file.name;
+            fileName.classList.add('show');
+            submitBtn.disabled = false;
+
+            // Store file in localStorage (as base64)
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                localStorage.setItem('uploadedFile', e.target.result);
+                localStorage.setItem('fileName', file.name);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // SUBMIT FORM
+        function submitForm() {
+            const name = localStorage.getItem('fullName');
+            const ic = localStorage.getItem('icNumber');
+
+            document.getElementById('successName').textContent = name;
+            document.getElementById('successIC').textContent = ic;
+
+            document.getElementById('step3').classList.add('form-hidden');
+            document.getElementById('successScreen').classList.remove('form-hidden');
+        }
+
+        // RESET FORM
+        function resetForm() {
+            localStorage.clear();
+            document.getElementById('fileInput').value = '';
+            fileName.classList.remove('show');
+            submitBtn.disabled = true;
+            clearErrors();
+
+            document.getElementById('fullName').value = '';
+            document.getElementById('icNumber').value = '';
+            document.getElementById('phoneNumber').value = '';
+            document.getElementById('repaymentAmount').value = '';
+
+            document.getElementById('successScreen').classList.add('form-hidden');
+            document.getElementById('step1').classList.remove('form-hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // FAQ ACCORDION
+        function toggleFAQ(element) {
+            const item = element.closest('.faq-item');
+            const allItems = document.querySelectorAll('.faq-item');
+
+            allItems.forEach(el => {
+                if (el !== item) {
+                    el.classList.remove('active');
+                }
+            });
+
+            item.classList.toggle('active');
+        }
+
+        // Close popup on overlay click
+        document.getElementById('safetyPopup').addEventListener('click', (e) => {
+            if (e.target.id === 'safetyPopup') {
+                document.getElementById('safetyPopup').classList.remove('active');
+            }
+        });
+
+        document.getElementById('loginPopup').addEventListener('click', (e) => {
+            if (e.target.id === 'loginPopup') {
+                document.getElementById('loginPopup').classList.remove('active');
+            }
+        });
+
+        // LIVE CHAT PLACEHOLDER
+        document.querySelector('.crisp-placeholder').addEventListener('click', () => {
+            alert('Live Chat Crisp akan disertakan di sini. Sila paste script Crisp anda dalam placeholder HTML.');
+        });
+    </script>
+</body>
+</html>
